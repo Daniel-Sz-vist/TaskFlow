@@ -24,3 +24,5 @@ This repository currently covers the first part of the Daniel Szmelter scope fro
 - domain models for projects, tasks, statuses and priorities
 - repository layer for creating projects and tasks
 - validation rules for required fields and invalid project references
+- JSON persistence in a single `taskflow.json` file
+- empty/missing-file handling and readable errors for invalid JSON or data
