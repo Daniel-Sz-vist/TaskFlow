@@ -5,3 +5,8 @@ obj/
 .vs/
 packages/
 taskflow.json
+
+# Lokalne materiały do zadania, bez publikacji w repozytorium.
+/plan.txt
+/Technologie pracy grupowej - projekt 09.11.2026-1.pdf
+/Technologie pracy grupowej - projekt prezentacja 09.11.2026-2.pdf
