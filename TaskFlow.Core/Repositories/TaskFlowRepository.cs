@@ -52,6 +52,45 @@ public sealed class TaskFlowRepository
 
         return AddTask(task);
     }
+    public void UpdateTask(Guid taskId, Guid projectId, string title, string assignee, TaskState status, TaskPriority priority)
+    {
+        if (taskId == Guid.Empty)
+        {
+            throw new ArgumentException("Task ID cannot be empty.", nameof(taskId));
+        }
+        var task = Tasks.FirstOrDefault(task => task.Id == taskId);
+
+        if (task is null)
+        {
+            throw new InvalidOperationException("Task does not exist.");
+        }
+
+        if (!Projects.Any(project => project.Id == projectId))
+        {
+             throw new InvalidOperationException("Project does not exist.");
+        }
+
+        var updatedTask = new TaskItem
+        {
+             Id = task.Id,
+            ProjectId = projectId,
+            Title = title,
+            Assignee = assignee,
+            Status = status,
+            Priority = priority,
+            CreatedAt = task.CreatedAt
+        };
+
+        updatedTask.Validate();
+
+        task.ProjectId = updatedTask.ProjectId;
+        task.Title = updatedTask.Title;
+        task.Assignee = updatedTask.Assignee;
+        task.Status = updatedTask.Status;
+        task.Priority = updatedTask.Priority;
+    }
+
+
 
     public IEnumerable<TaskItem> GetTasksForProject(Guid projectId)
     {
@@ -67,4 +106,36 @@ public sealed class TaskFlowRepository
     {
         return Tasks.Where(task => string.Equals(task.Assignee, assignee, StringComparison.OrdinalIgnoreCase));
     }
+    public IEnumerable<TaskItem> FilterTasks(
+    Guid projectId,
+    TaskState? status,
+    string? assignee)
+{
+    var filteredTasks = Tasks.Where(task => task.ProjectId == projectId);
+
+    if (status.HasValue)
+    {
+        filteredTasks = filteredTasks.Where(task => task.Status == status.Value);
+    }
+
+    if (!string.IsNullOrWhiteSpace(assignee))
+    {
+        filteredTasks = filteredTasks.Where(task =>
+            string.Equals(
+                task.Assignee,
+                assignee,
+                StringComparison.OrdinalIgnoreCase));
+    }
+
+    return filteredTasks;
+}
+public IReadOnlyDictionary<TaskState, int> GetStatusSummary(Guid projectId)
+{
+    var projectTasks = Tasks.Where(task => task.ProjectId == projectId);
+
+    return Enum.GetValues<TaskState>()
+        .ToDictionary(
+            status => status,
+            status => projectTasks.Count(task => task.Status == status));
+}
 }
