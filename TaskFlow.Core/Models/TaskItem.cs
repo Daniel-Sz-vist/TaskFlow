@@ -26,5 +26,13 @@ public class TaskItem
         {
             throw new ArgumentException("Task assignee is required.", nameof(Assignee));
         }
+        if (!Enum.IsDefined(Status))
+        {
+            throw new ArgumentException("Invalid task status.", nameof(Status));
+        }
+        if (!Enum.IsDefined(Priority))
+        {
+            throw new ArgumentException("Invalid task priority.", nameof(Priority));
+        }
     }
 }
